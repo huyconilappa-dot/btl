@@ -1561,6 +1561,25 @@ function goBackToOrdersList() {
   openOrdersModal();
   renderOrdersList();
 }
+function goLogin() {
+  window.location.href = "login.html";
+}
+const user = JSON.parse(localStorage.getItem("matmat_user"));
+
+if (user) {
+  document.getElementById("userText").textContent = user.email.split("@")[0];
+
+  const menu = document.getElementById("userMenu");
+  menu.innerHTML = `
+    <div onclick="openOrders()">Đơn hàng của tôi</div>
+    <div onclick="logout()">Đăng xuất</div>
+  `;
+}
+function logout() {
+  localStorage.removeItem("matmat_user");
+  location.reload();
+}
+
 /* ---------------- Init ---------------- */
 function init() {
   document.getElementById("homeBtn").addEventListener("click", () => {
