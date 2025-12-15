@@ -661,130 +661,7 @@ body {
   border: 1px solid #eef2f6;
 }
 
-/* Small screens */
-@media (max-width: 980px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .products {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .drawer {
-    width: 100%;
-  }
-
-  .payment-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .categories {
-    overflow-x: auto;
-    padding-bottom: 10px;
-  }
-
-  .category-btn {
-    white-space: nowrap;
-  }
-}
-
-@media (max-width: 600px) {
-  .products {
-    grid-template-columns: 1fr;
-  }
-
-  .topbar {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .search {
-    order: 3;
-    width: 100%;
-  }
-
-  .modal {
-    width: 95%;
-    margin: 10px;
-  }
-}
-/* Video Modal Styles */
-.video-modal {
-  max-width: 800px;
-  width: 90vw;
-}
-
-.video-wrapper {
-  position: relative;
-  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
-  height: 0;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #000;
-  margin-bottom: 16px;
-}
-
-.video-wrapper video {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.product-video-info {
-  background: #f8f9fa;
-  padding: 16px;
-  border-radius: 8px;
-  margin-top: 16px;
-}
-
-.product-video-info h4 {
-  margin: 0 0 8px 0;
-  color: var(--accent);
-}
-
-.video-controls {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.video-controls button {
-  padding: 8px 12px;
-  border-radius: 6px;
-  border: 1px solid #e6e9ef;
-  background: white;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.video-controls button:hover {
-  background: #f5f5f5;
-}
-
-/* Loading state for video */
-.video-loading {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: white;
-}
-
-.video-error {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: white;
-  text-align: center;
-}
-/* Orders Styles - Thêm vào btl.css */
+/* Orders Styles */
 .order-card {
   background: white;
   border-radius: 12px;
@@ -815,22 +692,6 @@ body {
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
-}
-
-.order-status.pending {
-  background: #ffa502;
-}
-.order-status.processing {
-  background: #1e90ff;
-}
-.order-status.shipping {
-  background: #3742fa;
-}
-.order-status.delivered {
-  background: #2ed573;
-}
-.order-status.cancelled {
-  background: #747d8c;
 }
 
 .order-summary {
@@ -888,21 +749,6 @@ body {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid #eef2f6;
-}
-
-/* Scrollbar cho order items */
-.order-items::-webkit-scrollbar {
-  width: 4px;
-}
-
-.order-items::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 10px;
-}
-
-.order-items::-webkit-scrollbar-thumb {
-  background: var(--accent);
-  border-radius: 10px;
 }
 
 /* Order detail styles */
@@ -966,78 +812,71 @@ body {
   border-top: 1px solid #e6e9ef;
   margin-top: 8px;
 }
-/* Thêm vào file CSS */
-.btn-back {
-  background: #6c757d !important;
-  color: white !important;
+
+/* Scrollbar cho order items */
+.order-items::-webkit-scrollbar {
+  width: 4px;
 }
 
-.btn-back:hover {
-  background: #5a6268 !important;
-}
-/* Thêm vào CSS */
-#pendingOrderModal {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 9998;
-  align-items: center;
-  justify-content: center;
+.order-items::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
 }
 
-#pendingOrderModal .modal-content {
-  animation: slideIn 0.3s ease;
-}
-
-.pending-order-warning {
-  background: #fff3cd;
-  border: 1px solid #ffeaa7;
-  border-radius: 8px;
-  padding: 15px;
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.pending-order-warning i {
-  color: #ffa502;
-  font-size: 24px;
-}
-
-.time-counter {
-  font-family: monospace;
-  font-size: 20px;
-  font-weight: bold;
-  color: #ff4757;
-  background: #fff5f5;
-  padding: 8px 16px;
-  border-radius: 6px;
-  display: inline-block;
-  margin: 10px 0;
-}
-
-.payment-step {
-  background: #f8f9fa;
-  border-radius: 8px;
-  padding: 15px;
-  margin-bottom: 10px;
-  border-left: 4px solid var(--accent);
-}
-
-.payment-step-number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
+.order-items::-webkit-scrollbar-thumb {
   background: var(--accent);
-  color: white;
-  border-radius: 50%;
-  margin-right: 10px;
-  font-weight: bold;
+  border-radius: 10px;
+}
+
+/* Small screens */
+@media (max-width: 980px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .products {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .drawer {
+    width: 100%;
+  }
+
+  .payment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .categories {
+    overflow-x: auto;
+    padding-bottom: 10px;
+  }
+
+  .category-btn {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .products {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .search {
+    order: 3;
+    width: 100%;
+  }
+
+  .modal {
+    width: 95%;
+    margin: 10px;
+  }
+
+  .order-summary {
+    grid-template-columns: 1fr;
+  }
 }

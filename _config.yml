@@ -1,0 +1,24 @@
+# _config.yml
+title: MiniShop
+description: E-commerce website
+baseurl: ""
+url: "" 
+permalink: pretty
+
+
+markdown: kramdown
+theme: minima
+
+include: ['_pages']
+permalink: /:title.html
+plugins:
+  - jekyll-sitemap
+  - jekyll-seo-tag
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/

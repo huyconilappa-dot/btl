@@ -129,10 +129,10 @@ const PRODUCTS = [
 ];
 
 /* ------------- State: cart, coupon, user ---------------- */
-/* ------------- State: cart, coupon, user, pending orders ---------------- */
 let cart = JSON.parse(localStorage.getItem("matmat_cart") || "[]");
 let coupon = JSON.parse(localStorage.getItem("matmat_coupon") || "null");
 let currentMethod = "zalopay";
+
 function getCurrentUser() {
   return JSON.parse(localStorage.getItem("matmat_user") || "null");
 }
@@ -147,23 +147,32 @@ function updateUserUI() {
     userText.textContent = displayName;
 
     userMenu.innerHTML = `
-            <div class="user-info">${displayName}</div>
-            <div class="menu-item" onclick="viewProfile()">Thông tin cá nhân</div>
-            <div class="menu-item" onclick="viewOrders()">Đơn hàng của tôi</div>
-            <div class="menu-item" onclick="logout()">Đăng xuất</div>
-        `;
+      <div class="user-info">${displayName}</div>
+      <div class="menu-item" onclick="viewProfile()">Thông tin cá nhân</div>
+      <div class="menu-item" onclick="viewOrders()">Đơn hàng của tôi</div>
+      <div class="menu-item" onclick="logout()">Đăng xuất</div>
+    `;
   } else {
     userText.textContent = "Đăng nhập";
     userMenu.innerHTML = `
-            <div class="menu-item" onclick="goToLoginPage()">Đăng nhập / Đăng ký</div>
-        `;
+      <div class="menu-item" onclick="goToLoginPage()">Đăng nhập / Đăng ký</div>
+    `;
   }
 }
 
+// Trong file index.js, tìm hàm goToLoginPage() và sửa thành:
 function goToLoginPage() {
-  window.location.href = "dnhap.html";
-}
+  // Kiểm tra xem có đang ở GitHub Pages không
+  const isGitHubPages = window.location.hostname.includes("github.io");
 
+  if (isGitHubPages) {
+    // Trên GitHub Pages, dùng window.open để mở tab mới
+    window.open("login.html", "_self");
+  } else {
+    // Trên localhost hoặc server thông thường
+    window.location.href = "login.html";
+  }
+}
 function logout() {
   localStorage.removeItem("matmat_user");
   updateUserUI();
@@ -187,8 +196,8 @@ function viewOrders() {
   const user = getCurrentUser();
   if (!user) return goToLoginPage();
 
-  alert("Trang đơn hàng (chức năng đang phát triển)");
-  toggleUserMenu(false);
+  openOrdersModal();
+  renderOrdersList();
 }
 
 function toggleUserMenu(show) {
@@ -201,7 +210,6 @@ function toggleUserMenu(show) {
 }
 
 /* --------------- Render products ---------------- */
-const productGrid = document.getElementById("productGrid");
 function renderProducts(list = PRODUCTS, containerId = "productGrid") {
   const container = document.getElementById(containerId);
   container.innerHTML = "";
@@ -214,52 +222,52 @@ function renderProducts(list = PRODUCTS, containerId = "productGrid") {
     const div = document.createElement("div");
     div.className = "card";
     div.innerHTML = `
-        <div>
-            ${
-              p.discount
-                ? `<span class="badge badge-discount">-${p.discount}%</span>`
-                : ""
-            }
-            ${p.id <= 3 ? `<span class="badge badge-new">Mới</span>` : ""}
-            ${p.rating >= 4.5 ? `<span class="badge badge-hot">Hot</span>` : ""}
-        </div>
-        <img src="${p.img}" alt="${p.name}" />
-        <h4>${p.name}</h4>
-        
-        <div class="rating">
-            <div class="stars">
-                ${"★".repeat(Math.floor(p.rating))}${"☆".repeat(
+      <div>
+        ${
+          p.discount
+            ? `<span class="badge badge-discount">-${p.discount}%</span>`
+            : ""
+        }
+        ${p.id <= 3 ? `<span class="badge badge-new">Mới</span>` : ""}
+        ${p.rating >= 4.5 ? `<span class="badge badge-hot">Hot</span>` : ""}
+      </div>
+      <img src="${p.img}" alt="${p.name}" />
+      <h4>${p.name}</h4>
+      
+      <div class="rating">
+        <div class="stars">
+          ${"★".repeat(Math.floor(p.rating))}${"☆".repeat(
       5 - Math.floor(p.rating)
     )}
-            </div>
-            <span class="rating-count">(${p.rating})</span>
         </div>
-        
-        <div class="price-container">
-            ${
-              p.discount
-                ? `<div class="original-price">${p.price.toLocaleString(
-                    "vi-VN"
-                  )} VNĐ</div>`
-                : ""
-            }
-            <div class="final-price">${discountPrice.toLocaleString(
-              "vi-VN"
-            )} VNĐ</div>
+        <span class="rating-count">(${p.rating})</span>
+      </div>
+      
+      <div class="price-container">
+        ${
+          p.discount
+            ? `<div class="original-price">${p.price.toLocaleString(
+                "vi-VN"
+              )} VNĐ</div>`
+            : ""
+        }
+        <div class="final-price">${discountPrice.toLocaleString(
+          "vi-VN"
+        )} VNĐ</div>
+      </div>
+      
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <div style="font-size:12px;color:var(--muted)">${p.category}</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-view" onclick="viewProduct(${
+            p.id
+          })">Xem</button>
+          <button class="btn btn-add" onclick="addToCart(${
+            p.id
+          })">Thêm vào giỏ</button>
         </div>
-        
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-            <div style="font-size:12px;color:var(--muted)">${p.category}</div>
-            <div style="display:flex;gap:8px">
-                <button class="btn btn-view" onclick="viewProduct(${
-                  p.id
-                })">Xem</button>
-                <button class="btn btn-add" onclick="addToCart(${
-                  p.id
-                })">Thêm vào giỏ</button>
-            </div>
-        </div>
-        `;
+      </div>
+    `;
     container.appendChild(div);
   });
 }
@@ -332,8 +340,6 @@ function addToCart(id) {
   }
 
   saveCart();
-
-  // Cập nhật giỏ hàng mini ngay lập tức
   updateMiniCart();
 
   // Hiệu ứng cho badge
@@ -402,62 +408,61 @@ function updateMiniCart() {
 
   if (cart.length === 0) {
     list.innerHTML = `
-            <div style="text-align:center;color:var(--muted);padding:20px 0">
-                <i class="fas fa-shopping-cart" style="font-size:36px;margin-bottom:12px;color:#e0e0e0;"></i>
-                <div>Giỏ hàng trống</div>
-                <div style="font-size:14px;margin-top:4px">Hãy thêm sản phẩm để xem tại đây</div>
-            </div>
-            
-            <div class="stats-box">
-                <div class="stats-title">Thống kê cửa hàng</div>
-                <div class="stat-item">
-                    <span>Tổng sản phẩm:</span>
-                    <span>${PRODUCTS.length}</span>
-                </div>
-                <div class="stat-item">
-                    <span>Sản phẩm khuyến mãi:</span>
-                    <span>${PRODUCTS.filter((p) => p.discount).length}</span>
-                </div>
-                <div class="stat-item">
-                    <span>Sản phẩm mới:</span>
-                    <span>${PRODUCTS.filter((p) => p.id <= 3).length}</span>
-                </div>
-                <div class="stat-item">
-                    <span>Đánh giá trung bình:</span>
-                    <span>${(
-                      PRODUCTS.reduce((sum, p) => sum + p.rating, 0) /
-                      PRODUCTS.length
-                    ).toFixed(1)}/5</span>
-                </div>
-            </div>
-        `;
+      <div style="text-align:center;color:var(--muted);padding:20px 0">
+        <i class="fas fa-shopping-cart" style="font-size:36px;margin-bottom:12px;color:#e0e0e0;"></i>
+        <div>Giỏ hàng trống</div>
+        <div style="font-size:14px;margin-top:4px">Hãy thêm sản phẩm để xem tại đây</div>
+      </div>
+      
+      <div class="stats-box">
+        <div class="stats-title">Thống kê cửa hàng</div>
+        <div class="stat-item">
+          <span>Tổng sản phẩm:</span>
+          <span>${PRODUCTS.length}</span>
+        </div>
+        <div class="stat-item">
+          <span>Sản phẩm khuyến mãi:</span>
+          <span>${PRODUCTS.filter((p) => p.discount).length}</span>
+        </div>
+        <div class="stat-item">
+          <span>Sản phẩm mới:</span>
+          <span>${PRODUCTS.filter((p) => p.id <= 3).length}</span>
+        </div>
+        <div class="stat-item">
+          <span>Đánh giá trung bình:</span>
+          <span>${(
+            PRODUCTS.reduce((sum, p) => sum + p.rating, 0) / PRODUCTS.length
+          ).toFixed(1)}/5</span>
+        </div>
+      </div>
+    `;
   } else {
     list.innerHTML = "";
     cart.forEach((i) => {
       const el = document.createElement("div");
       el.className = "cart-item";
       el.innerHTML = `
-            <img src="${i.img}" />
-            <div style="flex:1">
-                <div style="font-weight:700;font-size:14px">${i.name}</div>
-                <div style="color:var(--muted);font-size:12px">${i.price.toLocaleString(
-                  "vi-VN"
-                )} VNĐ</div>
-                <div class="qty" style="margin-top:6px">
-                    <button onclick="changeQty(${i.id},-1)">-</button>
-                    <div style="padding:4px 8px;border-radius:4px;border:1px solid #eef2f6;min-width:30px;text-align:center">${
-                      i.qty
-                    }</div>
-                    <button onclick="changeQty(${i.id},1)">+</button>
-                    <button class="btn" style="margin-left:8px;padding:4px 8px;font-size:12px" onclick="removeItem(${
-                      i.id
-                    })">Xóa</button>
-                </div>
-            </div>
-            <div style="text-align:right;font-weight:700;font-size:14px">${(
-              i.price * i.qty
-            ).toLocaleString("vi-VN")} VNĐ</div>
-            `;
+        <img src="${i.img}" />
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:14px">${i.name}</div>
+          <div style="color:var(--muted);font-size:12px">${i.price.toLocaleString(
+            "vi-VN"
+          )} VNĐ</div>
+          <div class="qty" style="margin-top:6px">
+            <button onclick="changeQty(${i.id},-1)">-</button>
+            <div style="padding:4px 8px;border-radius:4px;border:1px solid #eef2f6;min-width:30px;text-align:center">${
+              i.qty
+            }</div>
+            <button onclick="changeQty(${i.id},1)">+</button>
+            <button class="btn" style="margin-left:8px;padding:4px 8px;font-size:12px" onclick="removeItem(${
+              i.id
+            })">Xóa</button>
+          </div>
+        </div>
+        <div style="text-align:right;font-weight:700;font-size:14px">${(
+          i.price * i.qty
+        ).toLocaleString("vi-VN")} VNĐ</div>
+      `;
       list.appendChild(el);
     });
   }
@@ -555,70 +560,68 @@ function renderCartTable() {
   const table = document.getElementById("cartTable");
   if (cart.length === 0) {
     table.innerHTML = `
-            <tr>
-                <td colspan="3" style="text-align: center; padding: 40px; color: var(--muted)">
-                    <i class="fas fa-shopping-cart" style="font-size: 48px; margin-bottom: 16px; display: block; color: #e0e0e0"></i>
-                    <div>Giỏ hàng của bạn đang trống</div>
-                    <button class="btn btn-add" onclick="closeCart()" style="margin-top: 16px">Tiếp tục mua sắm</button>
-                </td>
-            </tr>
-        `;
+      <tr>
+        <td colspan="3" style="text-align: center; padding: 40px; color: var(--muted)">
+          <i class="fas fa-shopping-cart" style="font-size: 48px; margin-bottom: 16px; display: block; color: #e0e0e0"></i>
+          <div>Giỏ hàng của bạn đang trống</div>
+          <button class="btn btn-add" onclick="closeCart()" style="margin-top: 16px">Tiếp tục mua sắm</button>
+        </td>
+      </tr>
+    `;
     updateMiniCart();
     return;
   }
 
   let html = `
-        <thead>
-            <tr>
-                <th style="width: 50%">Sản phẩm</th>
-                <th style="width: 25%">Số lượng</th>
-                <th style="width: 25%; text-align: right">Thành tiền</th>
-            </tr>
-        </thead>
-        <tbody>
-    `;
+    <thead>
+      <tr>
+        <th style="width: 50%">Sản phẩm</th>
+        <th style="width: 25%">Số lượng</th>
+        <th style="width: 25%; text-align: right">Thành tiền</th>
+      </tr>
+    </thead>
+    <tbody>
+  `;
 
   cart.forEach((i) => {
     html += `
-        <tr>
-            <td>
-                <div style="display: flex; gap: 12px; align-items: center">
-                    <img src="${
-                      i.img
-                    }" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover" />
-                    <div>
-                        <div style="font-weight: 700; margin-bottom: 4px">${
-                          i.name
-                        }</div>
-                        <div style="color: var(--muted); font-size: 14px">${i.price.toLocaleString(
-                          "vi-VN"
-                        )} VNĐ</div>
-                    </div>
-                </div>
-            </td>
-            <td>
-                <div style="display: flex; align-items: center; gap: 8px">
-                    <button onclick="changeQty(${
-                      i.id
-                    },-1)" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #e6e9ef; background: white; cursor: pointer">-</button>
-                    <div style="padding: 6px 12px; border-radius: 6px; border: 1px solid #eef2f6; min-width: 40px; text-align: center">${
-                      i.qty
-                    }</div>
-                    <button onclick="changeQty(${
-                      i.id
-                    },1)" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #e6e9ef; background: white; cursor: pointer">+</button>
-                </div>
-                <button class="btn" onclick="removeItem(${
-                  i.id
-                })" style="margin-top: 8px; padding: 6px 12px; font-size: 13px; background: #fff5f5; color: #ff4757; border: 1px solid #ffcccc">
-                    <i class="fas fa-trash-alt" style="margin-right: 4px"></i> Xóa
-                </button>
-            </td>
-            <td style="text-align: right; font-weight: 700">
-                ${(i.price * i.qty).toLocaleString("vi-VN")} VNĐ
-            </td>
-        </tr>
-        `;
+      <tr>
+        <td>
+          <div style="display: flex; gap: 12px; align-items: center">
+            <img src="${
+              i.img
+            }" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover" />
+            <div>
+              <div style="font-weight: 700; margin-bottom: 4px">${i.name}</div>
+              <div style="color: var(--muted); font-size: 14px">${i.price.toLocaleString(
+                "vi-VN"
+              )} VNĐ</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div style="display: flex; align-items: center; gap: 8px">
+            <button onclick="changeQty(${
+              i.id
+            },-1)" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #e6e9ef; background: white; cursor: pointer">-</button>
+            <div style="padding: 6px 12px; border-radius: 6px; border: 1px solid #eef2f6; min-width: 40px; text-align: center">${
+              i.qty
+            }</div>
+            <button onclick="changeQty(${
+              i.id
+            },1)" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #e6e9ef; background: white; cursor: pointer">+</button>
+          </div>
+          <button class="btn" onclick="removeItem(${
+            i.id
+          })" style="margin-top: 8px; padding: 6px 12px; font-size: 13px; background: #fff5f5; color: #ff4757; border: 1px solid #ffcccc">
+            <i class="fas fa-trash-alt" style="margin-right: 4px"></i> Xóa
+          </button>
+        </td>
+        <td style="text-align: right; font-weight: 700">
+          ${(i.price * i.qty).toLocaleString("vi-VN")} VNĐ
+        </td>
+      </tr>
+    `;
   });
 
   html += `</tbody>`;
@@ -777,19 +780,19 @@ function renderPaymentSummary() {
     div.style.alignItems = "center";
 
     div.innerHTML = `
-            <img src="${
-              i.img
-            }" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover" />
-            <div style="flex: 1">
-                <div style="font-weight: 600; font-size: 14px">${i.name}</div>
-                <div style="color: var(--muted); font-size: 13px">${i.price.toLocaleString(
-                  "vi-VN"
-                )} VNĐ × ${i.qty}</div>
-            </div>
-            <div style="font-weight: 700">${(i.price * i.qty).toLocaleString(
-              "vi-VN"
-            )} VNĐ</div>
-        `;
+      <img src="${
+        i.img
+      }" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover" />
+      <div style="flex: 1">
+        <div style="font-weight: 600; font-size: 14px">${i.name}</div>
+        <div style="color: var(--muted); font-size: 13px">${i.price.toLocaleString(
+          "vi-VN"
+        )} VNĐ × ${i.qty}</div>
+      </div>
+      <div style="font-weight: 700">${(i.price * i.qty).toLocaleString(
+        "vi-VN"
+      )} VNĐ</div>
+    `;
     sumBox.appendChild(div);
   });
 }
@@ -819,55 +822,55 @@ function switchPaymentContent(method) {
   const content = document.getElementById("paymentContent");
   if (method === "zalopay") {
     content.innerHTML = `
-        <div style="text-align: center">
-            <p>Quét mã QR dưới đây bằng ứng dụng ZaloPay để hoàn tất thanh toán.</p>
-            <div class='qr-wrapper'>
-                <img class='qr' src='https://sf-static.upanhlaylink.com/img/image_2025121082d97f3cc4bc430608f8dd41e7cc5602.jpg' alt='QR' />
-            </div>
-            <div style='margin-top:12px;font-weight:600'>Số tiền: ${(
-              subtotal() -
-              discountValue() +
-              shippingFee()
-            ).toLocaleString("vi-VN")} VNĐ</div>
-            <div style='display:flex;gap:8px;margin-top:16px;justify-content:center'>
-                <button class='btn btn-add' onclick='confirmPayment()'><i class="fas fa-check" style="margin-right:6px"></i> Tôi đã thanh toán</button>
-                <button class='btn' onclick='closeModal()'>Hủy</button>
-            </div>
+      <div style="text-align: center">
+        <p>Quét mã QR dưới đây bằng ứng dụng ZaloPay để hoàn tất thanh toán.</p>
+        <div class='qr-wrapper'>
+          <img class='qr' src='https://sf-static.upanhlaylink.com/img/image_2025121082d97f3cc4bc430608f8dd41e7cc5602.jpg' alt='QR' />
         </div>
-        `;
+        <div style='margin-top:12px;font-weight:600'>Số tiền: ${(
+          subtotal() -
+          discountValue() +
+          shippingFee()
+        ).toLocaleString("vi-VN")} VNĐ</div>
+        <div style='display:flex;gap:8px;margin-top:16px;justify-content:center'>
+          <button class='btn btn-add' onclick='confirmPayment()'><i class="fas fa-check" style="margin-right:6px"></i> Tôi đã thanh toán</button>
+          <button class='btn' onclick='closeModal()'>Hủy</button>
+        </div>
+      </div>
+    `;
   } else if (method === "bank") {
     content.innerHTML = `
-        <div style="text-align: center">
-            <p>Vui lòng chuyển khoản tới tài khoản bên dưới, ghi mã đơn hàng.</p>
-            <div class='qr-wrapper'>
-                <img class='qr' src='https://sf-static.upanhlaylink.com/img/image_202512109b924479d977e84f75038ce0814f41ac.jpg' alt='QR' />
-            </div>
-            <div style='margin-top:12px;background:#f8f9fa;padding:12px;border-radius:8px'>
-                <div><strong>Ngân hàng:</strong>BIDV</div>
-                <div><strong>Số tài khoản:</strong> 8803713182</div>
-                <div><strong>Chủ tài khoản:</strong>Vu Duc Huy</div>
-            </div>
-            <div style='display:flex;gap:8px;margin-top:16px;justify-content:center'>
-                <button class='btn btn-add' onclick='confirmPayment()'><i class="fas fa-check" style="margin-right:6px"></i> Tôi đã chuyển tiền</button>
-                <button class='btn' onclick='closeModal()'>Hủy</button>
-            </div>
+      <div style="text-align: center">
+        <p>Vui lòng chuyển khoản tới tài khoản bên dưới, ghi mã đơn hàng.</p>
+        <div class='qr-wrapper'>
+          <img class='qr' src='https://sf-static.upanhlaylink.com/img/image_202512109b924479d977e84f75038ce0814f41ac.jpg' alt='QR' />
         </div>
-        `;
+        <div style='margin-top:12px;background:#f8f9fa;padding:12px;border-radius:8px'>
+          <div><strong>Ngân hàng:</strong>BIDV</div>
+          <div><strong>Số tài khoản:</strong> 8803713182</div>
+          <div><strong>Chủ tài khoản:</strong>Vu Duc Huy</div>
+        </div>
+        <div style='display:flex;gap:8px;margin-top:16px;justify-content:center'>
+          <button class='btn btn-add' onclick='confirmPayment()'><i class="fas fa-check" style="margin-right:6px"></i> Tôi đã chuyển tiền</button>
+          <button class='btn' onclick='closeModal()'>Hủy</button>
+        </div>
+      </div>
+    `;
   } else {
     content.innerHTML = `
-        <div style="text-align: center">
-            <p>Thu tiền trực tiếp tại địa chỉ giao hàng. Nhà vận chuyển sẽ thu đầy đủ đơn hàng.</p>
-            <div style='margin-top:12px;background:#f8f9fa;padding:20px;border-radius:8px'>
-                <i class="fas fa-truck" style="font-size:48px;color:var(--accent);margin-bottom:12px"></i>
-                <div><strong>Phí thu hộ:</strong> 0 VNĐ</div>
-                <div><strong>Dự kiến giao hàng:</strong> 2-4 ngày làm việc</div>
-            </div>
-            <div style='display:flex;gap:8px;margin-top:16px;justify-content:center'>
-                <button class='btn btn-add' onclick='confirmPayment()'><i class="fas fa-check" style="margin-right:6px"></i> Xác nhận đơn (COD)</button>
-                <button class='btn' onclick='closeModal()'>Hủy</button>
-            </div>
+      <div style="text-align: center">
+        <p>Thu tiền trực tiếp tại địa chỉ giao hàng. Nhà vận chuyển sẽ thu đầy đủ đơn hàng.</p>
+        <div style='margin-top:12px;background:#f8f9fa;padding:20px;border-radius:8px'>
+          <i class="fas fa-truck" style="font-size:48px;color:var(--accent);margin-bottom:12px"></i>
+          <div><strong>Phí thu hộ:</strong> 0 VNĐ</div>
+          <div><strong>Dự kiến giao hàng:</strong> 2-4 ngày làm việc</div>
         </div>
-        `;
+        <div style='display:flex;gap:8px;margin-top:16px;justify-content:center'>
+          <button class='btn btn-add' onclick='confirmPayment()'><i class="fas fa-check" style="margin-right:6px"></i> Xác nhận đơn (COD)</button>
+          <button class='btn' onclick='closeModal()'>Hủy</button>
+        </div>
+      </div>
+    `;
   }
 }
 
@@ -914,7 +917,6 @@ function confirmPayment() {
   renderCartTable();
 
   // Hiển thị thông báo chi tiết
-  const itemCount = cart.reduce((total, item) => total + item.qty, 0);
   const orderTotal = subtotal() - discountValue() + shippingFee();
 
   openToast(
@@ -928,6 +930,7 @@ function confirmPayment() {
     viewOrders();
   }, 1500);
 }
+
 /* ---------------- Utility UI ---------------- */
 function openToast(msg) {
   const el = document.createElement("div");
@@ -964,34 +967,22 @@ function doSearch() {
 
   if (res.length === 0) {
     document.getElementById("productGrid").innerHTML = `
-            <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
-                <i class="fas fa-search" style="font-size: 48px; color: var(--muted); margin-bottom: 16px;"></i>
-                <h3>Không tìm thấy sản phẩm</h3>
-                <p>Không có sản phẩm nào phù hợp với từ khóa "${t}"</p>
-                <button class="btn btn-add" onclick="document.getElementById('searchInput').value=''; renderProducts();" style="margin-top: 16px">
-                    Xem tất cả sản phẩm
-                </button>
-            </div>
-        `;
+      <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+        <i class="fas fa-search" style="font-size: 48px; color: var(--muted); margin-bottom: 16px;"></i>
+        <h3>Không tìm thấy sản phẩm</h3>
+        <p>Không có sản phẩm nào phù hợp với từ khóa "${t}"</p>
+        <button class="btn btn-add" onclick="document.getElementById('searchInput').value=''; renderProducts();" style="margin-top: 16px">
+          Xem tất cả sản phẩm
+        </button>
+      </div>
+    `;
   } else {
     renderProducts(res, "productGrid");
   }
 }
+
 /* --------------- Orders Management ---------------- */
-
 // Hàm mở modal xem đơn hàng
-function viewOrders() {
-  const user = getCurrentUser();
-  if (!user) {
-    goToLoginPage();
-    return;
-  }
-
-  openOrdersModal();
-  renderOrdersList();
-}
-
-// Hàm mở modal đơn hàng
 function openOrdersModal() {
   document.getElementById("ordersModal").style.display = "flex";
   document.body.style.overflow = "hidden";
@@ -1060,32 +1051,32 @@ function renderOrdersList() {
 
   if (orders.length === 0) {
     ordersList.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: var(--muted)">
-                <i class="fas fa-box-open" style="font-size: 48px; margin-bottom: 16px; color: #e0e0e0"></i>
-                <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px">Bạn chưa có đơn hàng nào</div>
-                <div style="font-size: 14px; margin-bottom: 20px">Hãy mua sắm và tạo đơn hàng đầu tiên!</div>
-                <button class="btn btn-add" onclick="closeOrdersModal()">
-                    <i class="fas fa-shopping-bag" style="margin-right: 6px"></i>
-                    Mua sắm ngay
-                </button>
-            </div>
-        `;
+      <div style="text-align: center; padding: 40px; color: var(--muted)">
+        <i class="fas fa-box-open" style="font-size: 48px; margin-bottom: 16px; color: #e0e0e0"></i>
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px">Bạn chưa có đơn hàng nào</div>
+        <div style="font-size: 14px; margin-bottom: 20px">Hãy mua sắm và tạo đơn hàng đầu tiên!</div>
+        <button class="btn btn-add" onclick="closeOrdersModal()">
+          <i class="fas fa-shopping-bag" style="margin-right: 6px"></i>
+          Mua sắm ngay
+        </button>
+      </div>
+    `;
     return;
   }
 
   let ordersHTML = `
-        <div style="display: flex; flex-direction: column; gap: 16px">
-            <div style="font-size: 14px; color: var(--muted); margin-bottom: 8px">
-                Tổng số đơn hàng: <strong>${orders.length}</strong>
-            </div>
-    `;
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="font-size: 14px; color: var(--muted); margin-bottom: 8px">
+        Tổng số đơn hàng: <strong>${orders.length}</strong>
+      </div>
+  `;
 
   // Sắp xếp đơn hàng theo thời gian (mới nhất đầu tiên)
   const sortedOrders = [...orders].sort(
     (a, b) => new Date(b.date) - new Date(a.date)
   );
 
-  sortedOrders.forEach((order, index) => {
+  sortedOrders.forEach((order) => {
     const orderDate =
       order.dateFormatted || new Date(order.date).toLocaleDateString("vi-VN");
     const orderTime = new Date(order.date).toLocaleTimeString("vi-VN");
@@ -1094,80 +1085,74 @@ function renderOrdersList() {
     const itemCount = order.items.reduce((total, item) => total + item.qty, 0);
 
     ordersHTML += `
-            <div class="order-card" onclick="openOrderDetailModal('${
+      <div class="order-card" onclick="openOrderDetailModal('${order.id}')">
+        <div class="order-header">
+          <div>
+            <div style="font-weight: 700; color: var(--accent); font-size: 16px">${
               order.id
-            }')">
-                <div class="order-header">
-                    <div>
-                        <div style="font-weight: 700; color: var(--accent); font-size: 16px">${
-                          order.id
-                        }</div>
-                        <div style="font-size: 14px; color: var(--muted)">
-                            <i class="far fa-calendar" style="margin-right: 4px"></i>
-                            ${orderDate} ${orderTime}
-                        </div>
-                    </div>
-                    <div class="order-status" style="background: ${statusColor}">${statusText}</div>
-                </div>
-                
-                <div class="order-items">
-                    ${order.items
-                      .slice(0, 2)
-                      .map(
-                        (item) => `
-                        <div class="order-item">
-                            <img src="${item.img}" alt="${item.name}" />
-                            <div class="order-item-info">
-                                <div style="font-weight: 600; font-size: 14px">${
-                                  item.name
-                                }</div>
-                                <div style="color: var(--muted); font-size: 12px">
-                                    ${item.price.toLocaleString(
-                                      "vi-VN"
-                                    )} VNĐ × ${item.qty}
-                                </div>
-                            </div>
-                            <div style="font-weight: 700; font-size: 14px">
-                                ${(item.price * item.qty).toLocaleString(
-                                  "vi-VN"
-                                )} VNĐ
-                            </div>
-                        </div>
-                    `
-                      )
-                      .join("")}
-                    
-                    ${
-                      order.items.length > 2
-                        ? `
-                        <div style="text-align: center; padding: 8px; color: var(--accent); font-size: 14px">
-                            + ${order.items.length - 2} sản phẩm khác
-                        </div>
-                    `
-                        : ""
-                    }
-                </div>
-                
-                <div class="order-summary">
-                    <div>
-                        <strong>Số lượng</strong>
-                        <div>${itemCount} sản phẩm</div>
-                    </div>
-                    <div>
-                        <strong>Phương thức</strong>
-                        <div>${getPaymentMethodName(
-                          order.paymentMethod || currentMethod
-                        )}</div>
-                    </div>
-                    <div>
-                        <strong>Tổng tiền</strong>
-                        <div style="font-weight: 700; color: var(--accent); font-size: 16px">
-                            ${order.total.toLocaleString("vi-VN")} VNĐ
-                        </div>
-                    </div>
-                </div>
+            }</div>
+            <div style="font-size: 14px; color: var(--muted)">
+              <i class="far fa-calendar" style="margin-right: 4px"></i>
+              ${orderDate} ${orderTime}
             </div>
-        `;
+          </div>
+          <div class="order-status" style="background: ${statusColor}">${statusText}</div>
+        </div>
+        
+        <div class="order-items">
+          ${order.items
+            .slice(0, 2)
+            .map(
+              (item) => `
+            <div class="order-item">
+              <img src="${item.img}" alt="${item.name}" />
+              <div class="order-item-info">
+                <div style="font-weight: 600; font-size: 14px">${
+                  item.name
+                }</div>
+                <div style="color: var(--muted); font-size: 12px">
+                  ${item.price.toLocaleString("vi-VN")} VNĐ × ${item.qty}
+                </div>
+              </div>
+              <div style="font-weight: 700; font-size: 14px">
+                ${(item.price * item.qty).toLocaleString("vi-VN")} VNĐ
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+          
+          ${
+            order.items.length > 2
+              ? `
+            <div style="text-align: center; padding: 8px; color: var(--accent); font-size: 14px">
+              + ${order.items.length - 2} sản phẩm khác
+            </div>
+          `
+              : ""
+          }
+        </div>
+        
+        <div class="order-summary">
+          <div>
+            <strong>Số lượng</strong>
+            <div>${itemCount} sản phẩm</div>
+          </div>
+          <div>
+            <strong>Phương thức</strong>
+            <div>${getPaymentMethodName(
+              order.paymentMethod || currentMethod
+            )}</div>
+          </div>
+          <div>
+            <strong>Tổng tiền</strong>
+            <div style="font-weight: 700; color: var(--accent); font-size: 16px">
+              ${order.total.toLocaleString("vi-VN")} VNĐ
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   });
 
   ordersHTML += `</div>`;
@@ -1181,12 +1166,12 @@ function renderOrderDetail(orderId) {
 
   if (!order) {
     document.getElementById("orderDetailContent").innerHTML = `
-            <div style="text-align: center; padding: 40px; color: var(--muted)">
-                <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 16px; color: #ff4757"></i>
-                <div style="font-size: 18px; font-weight: 600">Không tìm thấy đơn hàng</div>
-                <div style="font-size: 14px; margin-top: 8px">Đơn hàng với mã ${orderId} không tồn tại</div>
-            </div>
-        `;
+      <div style="text-align: center; padding: 40px; color: var(--muted)">
+        <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 16px; color: #ff4757"></i>
+        <div style="font-size: 18px; font-weight: 600">Không tìm thấy đơn hàng</div>
+        <div style="font-size: 14px; margin-top: 8px">Đơn hàng với mã ${orderId} không tồn tại</div>
+      </div>
+    `;
     return;
   }
 
@@ -1196,7 +1181,7 @@ function renderOrderDetail(orderId) {
   const statusColor = getStatusColor(order.status);
   const statusText = getStatusText(order.status);
   const itemCount = order.items.reduce((total, item) => total + item.qty, 0);
-  const subtotal = order.items.reduce(
+  const subtotalAmount = order.items.reduce(
     (total, item) => total + item.price * item.qty,
     0
   );
@@ -1210,242 +1195,196 @@ function renderOrderDetail(orderId) {
   ).textContent = `Chi tiết đơn hàng ${order.id}`;
 
   let detailHTML = `
-        <div style="display: flex; flex-direction: column; gap: 16px">
-            
-            <!-- Thông tin chung -->
-            <div class="order-detail-section">
-                <h4>Thông tin đơn hàng</h4>
-                <div class="order-info-grid">
-                    <div class="order-info-item">
-                        <span class="order-info-label">Mã đơn hàng</span>
-                        <span class="order-info-value">${order.id}</span>
-                    </div>
-                    <div class="order-info-item">
-                        <span class="order-info-label">Ngày đặt hàng</span>
-                        <span class="order-info-value">${orderDate} ${orderTime}</span>
-                    </div>
-                    <div class="order-info-item">
-                        <span class="order-info-label">Trạng thái</span>
-                        <span class="order-info-value">
-                            <span style="background: ${statusColor}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px">
-                                ${statusText}
-                            </span>
-                        </span>
-                    </div>
-                    <div class="order-info-item">
-                        <span class="order-info-label">Phương thức thanh toán</span>
-                        <span class="order-info-value">${getPaymentMethodName(
-                          order.paymentMethod || currentMethod
-                        )}</span>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Danh sách sản phẩm -->
-            <div class="order-detail-section">
-                <h4>Danh sách sản phẩm (${itemCount} sản phẩm)</h4>
-                <div class="order-items">
-    `;
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      
+      <!-- Thông tin chung -->
+      <div class="order-detail-section">
+        <h4>Thông tin đơn hàng</h4>
+        <div class="order-info-grid">
+          <div class="order-info-item">
+            <span class="order-info-label">Mã đơn hàng</span>
+            <span class="order-info-value">${order.id}</span>
+          </div>
+          <div class="order-info-item">
+            <span class="order-info-label">Ngày đặt hàng</span>
+            <span class="order-info-value">${orderDate} ${orderTime}</span>
+          </div>
+          <div class="order-info-item">
+            <span class="order-info-label">Trạng thái</span>
+            <span class="order-info-value">
+              <span style="background: ${statusColor}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px">
+                ${statusText}
+              </span>
+            </span>
+          </div>
+          <div class="order-info-item">
+            <span class="order-info-label">Phương thức thanh toán</span>
+            <span class="order-info-value">${getPaymentMethodName(
+              order.paymentMethod || currentMethod
+            )}</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Danh sách sản phẩm -->
+      <div class="order-detail-section">
+        <h4>Danh sách sản phẩm (${itemCount} sản phẩm)</h4>
+        <div class="order-items">
+  `;
 
-  // Danh sách sản phẩm - Lấy thông tin đầy đủ từ PRODUCTS
-  order.items.forEach((cartItem, index) => {
+  // Danh sách sản phẩm
+  order.items.forEach((cartItem) => {
     // Tìm sản phẩm đầy đủ trong PRODUCTS
     const product = PRODUCTS.find((p) => p.id === cartItem.id);
     const productName = product ? product.name : cartItem.name;
-    const productDescription = product ? product.description : "";
     const productCategory = product ? product.category : "";
-    const productRating = product ? product.rating : 0;
 
     detailHTML += `
-            <div class="order-item" style="cursor: default">
-                <img src="${cartItem.img}" alt="${productName}" 
-                     onclick="viewProductFromOrder(${cartItem.id})"
-                     style="cursor: pointer"/>
-                <div class="order-item-info" style="flex: 1; cursor: pointer" onclick="viewProductFromOrder(${
-                  cartItem.id
-                })">
-                    <div style="font-weight: 600; font-size: 14px">${productName}</div>
-                    <div style="color: var(--muted); font-size: 12px; margin-top: 2px">
-                        Mã SP: SP${cartItem.id.toString().padStart(4, "0")}
-                    </div>
-                    <div style="color: var(--muted); font-size: 12px; margin-top: 2px">
-                        Danh mục: ${productCategory}
-                    </div>
-                    ${
-                      productDescription
-                        ? `
-                        <div style="color: var(--muted); font-size: 12px; margin-top: 2px; font-style: italic">
-                            ${
-                              productDescription.length > 50
-                                ? productDescription.substring(0, 50) + "..."
-                                : productDescription
-                            }
-                        </div>
-                    `
-                        : ""
-                    }
-                </div>
-                <div style="text-align: right">
-                    <div style="font-size: 14px">${cartItem.price.toLocaleString(
-                      "vi-VN"
-                    )} VNĐ</div>
-                    <div style="color: var(--muted); font-size: 12px">Số lượng: ${
-                      cartItem.qty
-                    }</div>
-                    <div style="font-weight: 700; font-size: 16px; margin-top: 4px; color: var(--accent)">
-                        ${(cartItem.price * cartItem.qty).toLocaleString(
-                          "vi-VN"
-                        )} VNĐ
-                    </div>
-                    <button class="btn" style="padding: 4px 8px; font-size: 12px; margin-top: 8px" 
-                            onclick="viewProductFromOrder(${cartItem.id})">
-                        <i class="fas fa-eye" style="margin-right: 4px"></i>
-                        Xem chi tiết
-                    </button>
-                </div>
-            </div>
-        `;
+      <div class="order-item" style="cursor: default">
+        <img src="${cartItem.img}" alt="${productName}" 
+             onclick="viewProductFromOrder(${cartItem.id})"
+             style="cursor: pointer"/>
+        <div class="order-item-info" style="flex: 1; cursor: pointer" onclick="viewProductFromOrder(${
+          cartItem.id
+        })">
+          <div style="font-weight: 600; font-size: 14px">${productName}</div>
+          <div style="color: var(--muted); font-size: 12px; margin-top: 2px">
+            Mã SP: SP${cartItem.id.toString().padStart(4, "0")}
+          </div>
+          <div style="color: var(--muted); font-size: 12px; margin-top: 2px">
+            Danh mục: ${productCategory}
+          </div>
+        </div>
+        <div style="text-align: right">
+          <div style="font-size: 14px">${cartItem.price.toLocaleString(
+            "vi-VN"
+          )} VNĐ</div>
+          <div style="color: var(--muted); font-size: 12px">Số lượng: ${
+            cartItem.qty
+          }</div>
+          <div style="font-weight: 700; font-size: 16px; margin-top: 4px; color: var(--accent)">
+            ${(cartItem.price * cartItem.qty).toLocaleString("vi-VN")} VNĐ
+          </div>
+          <button class="btn" style="padding: 4px 8px; font-size: 12px; margin-top: 8px" 
+                  onclick="viewProductFromOrder(${cartItem.id})">
+            <i class="fas fa-eye" style="margin-right: 4px"></i>
+            Xem chi tiết
+          </button>
+        </div>
+      </div>
+    `;
   });
 
   detailHTML += `
-                </div>
-            </div>
-            
-            <!-- Chi tiết thanh toán -->
-            <div class="order-detail-section">
-                <h4>Chi tiết thanh toán</h4>
-                <div class="order-total-breakdown">
-                    <div class="order-total-row">
-                        <span>Tạm tính (${itemCount} sản phẩm)</span>
-                        <span>${subtotal.toLocaleString("vi-VN")} VNĐ</span>
-                    </div>
-    `;
+        </div>
+      </div>
+      
+      <!-- Chi tiết thanh toán -->
+      <div class="order-detail-section">
+        <h4>Chi tiết thanh toán</h4>
+        <div class="order-total-breakdown">
+          <div class="order-total-row">
+            <span>Tạm tính (${itemCount} sản phẩm)</span>
+            <span>${subtotalAmount.toLocaleString("vi-VN")} VNĐ</span>
+          </div>
+  `;
 
   // Thêm giảm giá nếu có
   if (discount > 0) {
     detailHTML += `
-            <div class="order-total-row">
-                <span>Giảm giá</span>
-                <span>- ${discount.toLocaleString("vi-VN")} VNĐ</span>
-            </div>
-        `;
+      <div class="order-total-row">
+        <span>Giảm giá</span>
+        <span>- ${discount.toLocaleString("vi-VN")} VNĐ</span>
+      </div>
+    `;
   }
 
   // Thêm phí vận chuyển
   detailHTML += `
-                    <div class="order-total-row">
-                        <span>Phí vận chuyển</span>
-                        <span>${shippingFee.toLocaleString("vi-VN")} VNĐ</span>
-                    </div>
-                    <div class="order-total-row final">
-                        <span>Tổng thanh toán</span>
-                        <span>${order.total.toLocaleString("vi-VN")} VNĐ</span>
-                    </div>
-                </div>
+          <div class="order-total-row">
+            <span>Phí vận chuyển</span>
+            <span>${shippingFee.toLocaleString("vi-VN")} VNĐ</span>
+          </div>
+          <div class="order-total-row final">
+            <span>Tổng thanh toán</span>
+            <span>${order.total.toLocaleString("vi-VN")} VNĐ</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Địa chỉ giao hàng -->
+      <div class="order-detail-section">
+        <h4>Địa chỉ giao hàng</h4>
+        <div style="display: flex; align-items: center; gap: 12px">
+          <i class="fas fa-map-marker-alt" style="color: var(--accent); font-size: 18px"></i>
+          <div>
+            <div style="font-weight: 600">${
+              user ? user.name || user.email.split("@")[0] : "Khách hàng"
+            }</div>
+            <div style="color: var(--muted); font-size: 14px; margin-top: 4px">
+              ${order.shippingAddress || "167 Thanh Nhàn, Hai Bà Trưng, Hà Nội"}
             </div>
-            
-            <!-- Địa chỉ giao hàng -->
-            <div class="order-detail-section">
-                <h4>Địa chỉ giao hàng</h4>
-                <div style="display: flex; align-items: center; gap: 12px">
-                    <i class="fas fa-map-marker-alt" style="color: var(--accent); font-size: 18px"></i>
-                    <div>
-                        <div style="font-weight: 600">${
-                          user
-                            ? user.name || user.email.split("@")[0]
-                            : "Khách hàng"
-                        }</div>
-                        <div style="color: var(--muted); font-size: 14px; margin-top: 4px">
-                            ${
-                              order.shippingAddress ||
-                              "167 Thanh Nhàn, Hai Bà Trưng, Hà Nội"
-                            }
-                        </div>
-                        <div style="color: var(--muted); font-size: 14px">
-                            <i class="fas fa-phone" style="margin-right: 4px"></i>
-                            ${
-                              user
-                                ? user.phone || "0968 888 888"
-                                : "0968 888 888"
-                            }
-                        </div>
-                        <div style="color: var(--muted); font-size: 14px">
-                            <i class="fas fa-envelope" style="margin-right: 4px"></i>
-                            ${user ? user.email : "example@email.com"}
-                        </div>
-                    </div>
-                </div>
+            <div style="color: var(--muted); font-size: 14px">
+              <i class="fas fa-phone" style="margin-right: 4px"></i>
+              ${user ? user.phone || "0968 888 888" : "0968 888 888"}
             </div>
-            
-            <!-- Thông tin mã giảm giá (nếu có) -->
-            ${
-              order.coupon
-                ? `
-            <div class="order-detail-section">
-                <h4>Mã giảm giá đã sử dụng</h4>
-                <div style="display: flex; align-items: center; gap: 12px; background: #f0fff4; padding: 12px; border-radius: 8px">
-                    <i class="fas fa-tag" style="color: #2ed573; font-size: 18px"></i>
-                    <div>
-                        <div style="font-weight: 600; color: #2ed573">${
-                          order.coupon.code
-                        }</div>
-                        <div style="color: var(--muted); font-size: 14px; margin-top: 2px">
-                            ${
-                              order.coupon.type === "percent"
-                                ? `Giảm ${order.coupon.value}%`
-                                : `Giảm ${order.coupon.value.toLocaleString(
-                                    "vi-VN"
-                                  )} VNĐ`
-                            }
-                        </div>
-                    </div>
-                </div>
+            <div style="color: var(--muted); font-size: 14px">
+              <i class="fas fa-envelope" style="margin-right: 4px"></i>
+              ${user ? user.email : "example@email.com"}
             </div>
-            `
-                : ""
-            }
-            
-            <!-- Thông tin thêm -->
-            <div class="order-detail-section">
-                <h4>Thông tin thêm</h4>
-                <div style="font-size: 14px; color: var(--muted)">
-                    <p><i class="fas fa-info-circle" style="margin-right: 6px"></i> Đơn hàng này đã được xác nhận và đang được xử lý.</p>
-                    <p style="margin-top: 8px"><i class="fas fa-truck" style="margin-right: 6px"></i> Thời gian giao hàng dự kiến: 2-4 ngày làm việc</p>
-                    <p style="margin-top: 8px"><i class="fas fa-headset" style="margin-right: 6px"></i> Hotline hỗ trợ: <strong>1900 1009</strong> (7:00 - 22:00)</p>
-                </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Thông tin mã giảm giá (nếu có) -->
+      ${
+        order.coupon
+          ? `
+      <div class="order-detail-section">
+        <h4>Mã giảm giá đã sử dụng</h4>
+        <div style="display: flex; align-items: center; gap: 12px; background: #f0fff4; padding: 12px; border-radius: 8px">
+          <i class="fas fa-tag" style="color: #2ed573; font-size: 18px"></i>
+          <div>
+            <div style="font-weight: 600; color: #2ed573">${
+              order.coupon.code
+            }</div>
+            <div style="color: var(--muted); font-size: 14px; margin-top: 2px">
+              ${
+                order.coupon.type === "percent"
+                  ? `Giảm ${order.coupon.value}%`
+                  : `Giảm ${order.coupon.value.toLocaleString("vi-VN")} VNĐ`
+              }
             </div>
-            
-            <!-- Các nút hành động -->
-            <div class="order-actions">
-                <button class="btn" onclick="closeOrderDetailModal()">
-                    <i class="fas fa-arrow-left" style="margin-right: 6px"></i>
-                    Quay lại
-                </button>
-                <button class="btn btn-add" onclick="reorderItems('${
-                  order.id
-                }')">
-                    <i class="fas fa-redo" style="margin-right: 6px"></i>
-                    Đặt lại đơn hàng
-                </button>
-                <button class="btn" style="background: #ff4757; color: white" onclick="cancelOrder('${
-                  order.id
-                }')" ${
+          </div>
+        </div>
+      </div>
+      `
+          : ""
+      }
+      
+      <!-- Các nút hành động -->
+      <div class="order-actions">
+        <button class="btn" onclick="closeOrderDetailModal()">
+          <i class="fas fa-arrow-left" style="margin-right: 6px"></i>
+          Quay lại
+        </button>
+        <button class="btn btn-add" onclick="reorderItems('${order.id}')">
+          <i class="fas fa-redo" style="margin-right: 6px"></i>
+          Đặt lại đơn hàng
+        </button>
+        <button class="btn" style="background: #ff4757; color: white" onclick="cancelOrder('${
+          order.id
+        }')" ${
     order.status !== "pending"
       ? 'disabled style="opacity: 0.5; cursor: not-allowed"'
       : ""
   }>
-                    <i class="fas fa-times" style="margin-right: 6px"></i>
-                    Hủy đơn hàng
-                </button>
-                <button class="btn" style="background: #3742fa; color: white" onclick="printOrder('${
-                  order.id
-                }')">
-                    <i class="fas fa-print" style="margin-right: 6px"></i>
-                    In đơn hàng
-                </button>
-            </div>
-        </div>
-    `;
+          <i class="fas fa-times" style="margin-right: 6px"></i>
+          Hủy đơn hàng
+        </button>
+      </div>
+    </div>
+  `;
 
   document.getElementById("orderDetailContent").innerHTML = detailHTML;
 }
@@ -1511,7 +1450,6 @@ function reorderItems(orderId) {
 }
 
 // Hàm hủy đơn hàng
-// Hàm hủy đơn hàng
 function cancelOrder(orderId) {
   if (!confirm("Bạn có chắc chắn muốn hủy đơn hàng này không?")) return;
 
@@ -1554,30 +1492,6 @@ function cancelOrder(orderId) {
     }
     alert(errorMessage);
   }
-}
-// Hàm quay lại danh sách đơn hàng từ modal chi tiết
-function goBackToOrdersList() {
-  closeOrderDetailModal();
-  openOrdersModal();
-  renderOrdersList();
-}
-function goLogin() {
-  window.location.href = "login.html";
-}
-const user = JSON.parse(localStorage.getItem("matmat_user"));
-
-if (user) {
-  document.getElementById("userText").textContent = user.email.split("@")[0];
-
-  const menu = document.getElementById("userMenu");
-  menu.innerHTML = `
-    <div onclick="openOrders()">Đơn hàng của tôi</div>
-    <div onclick="logout()">Đăng xuất</div>
-  `;
-}
-function logout() {
-  localStorage.removeItem("matmat_user");
-  location.reload();
 }
 
 /* ---------------- Init ---------------- */

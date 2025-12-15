@@ -41,7 +41,7 @@
         <div class="icon-btn user-btn" id="userBtnWrapper">
           <div id="userBtn">
             <i class="fas fa-user"></i>
-            <span id="userText" onclick="goLogin()">Đăng nhập</span>
+            <span id="userText">Đăng nhập</span>
             <i
               class="fas fa-caret-down"
               style="margin-left: 4px; font-size: 0.8em"
@@ -424,7 +424,7 @@
         </div>
       </div>
     </div>
-    <!-- Thêm vào trước thẻ </body> -->
+
     <!-- Modal xem danh sách đơn hàng -->
     <div id="ordersModal" class="modal-backdrop" style="display: none">
       <div class="modal" style="width: 800px; max-width: 90vw">
@@ -445,83 +445,7 @@
         </div>
       </div>
     </div>
-    <div id="pendingOrderModal" class="modal">
-      <div class="modal-content" style="max-width: 900px">
-        <div class="modal-header">
-          <h3 id="pendingOrderTitle">Đơn hàng chờ thanh toán</h3>
-          <button class="close-btn" onclick="closePendingOrderModal()">
-            &times;
-          </button>
-        </div>
 
-        <div
-          class="modal-body"
-          id="pendingOrderContent"
-          style="max-height: 80vh; overflow-y: auto"
-        >
-          <!-- Nội dung sẽ được render bằng JavaScript -->
-        </div>
-
-        <div
-          class="modal-footer"
-          style="
-            display: flex;
-            justify-content: space-between;
-            padding: 20px;
-            border-top: 1px solid #eee;
-            background: #f8f9fa;
-          "
-        >
-          <div style="color: #666; font-size: 14px">
-            <i
-              class="fas fa-clock"
-              style="color: #ffa502; margin-right: 6px"
-            ></i>
-            Thời gian còn lại:
-            <span id="timeRemaining" style="font-weight: 700; color: #ff4757"
-              >30:00</span
-            >
-          </div>
-          <div style="display: flex; gap: 10px">
-            <button class="btn" onclick="closePendingOrderModal()">
-              <i class="fas fa-arrow-left" style="margin-right: 6px"></i>
-              Quay lại mua sắm
-            </button>
-            <button
-              class="btn"
-              style="background: #ff4757; color: white"
-              onclick="cancelPendingOrder()"
-            >
-              <i class="fas fa-times" style="margin-right: 6px"></i>
-              Hủy đơn hàng
-            </button>
-            <button
-              class="btn btn-add"
-              id="completePaymentBtn"
-              onclick="completePayment()"
-            >
-              <i class="fas fa-check" style="margin-right: 6px"></i>
-              Hoàn tất thanh toán
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="paymentInstructionsModal" class="modal">
-      <div class="modal-content" style="max-width: 600px">
-        <div class="modal-header">
-          <h3>Hướng dẫn thanh toán</h3>
-          <button class="close-btn" onclick="closePaymentInstructionsModal()">
-            &times;
-          </button>
-        </div>
-
-        <div class="modal-body" id="paymentInstructionsContent">
-          <!-- Nội dung hướng dẫn thanh toán -->
-        </div>
-      </div>
-    </div>
     <!-- Modal xem chi tiết đơn hàng -->
     <div id="orderDetailModal" class="modal-backdrop" style="display: none">
       <div class="modal" style="width: 800px; max-width: 90vw">

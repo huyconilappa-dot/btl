@@ -155,6 +155,7 @@
       }
 
       // Xử lý đăng nhập
+
       function handleLogin() {
         const email = document.getElementById("loginEmail").value.trim();
         const password = document.getElementById("loginPassword").value.trim();
@@ -186,7 +187,17 @@
         localStorage.setItem("matmat_user", JSON.stringify(user));
 
         alert("Đăng nhập thành công!");
-        window.location.href = "index.html";
+
+        // Sửa redirect để hoạt động trên cả GitHub Pages
+        const isGitHubPages = window.location.hostname.includes("github.io");
+
+        if (isGitHubPages) {
+          // Trên GitHub Pages, quay về trang chính
+          window.location.href = "index.html";
+        } else {
+          // Trên localhost
+          window.location.href = "index.html";
+        }
 
         return false;
       }
